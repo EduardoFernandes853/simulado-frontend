@@ -11,6 +11,7 @@ const resultado: ResultadoTentativa = {
   porTopico: [{ disciplina: 'Redes', topico: 'Transporte', acertos: 0, total: 1, percentual: 0 }],
   alertaMonitoria: true,
   limiar: 60,
+  revisaoDisponivel: true,
 };
 
 describe('ResultadoDiagnostico', () => {
