@@ -2,9 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, get, mensagemDeErro } from '../../lib/api';
 import { ListaAlertasSchema } from '../../contracts';
 import type { AlertaMonitoria } from '../../contracts';
-import { Button } from '../atoms/Button';
-import { Card } from '../molecules/Card';
-import { Mensagem } from '../molecules/Mensagem';
+import { Button } from '../../components/atoms/Button';
+import { Card } from '../../components/molecules/Card';
+import { Mensagem } from '../../components/molecules/Mensagem';
 
 export function PainelMonitoria() {
   const [alertas, setAlertas] = useState<AlertaMonitoria[] | null>(null);

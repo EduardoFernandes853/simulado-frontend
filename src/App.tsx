@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { AppShell } from './templates/AppShell';
 import { supabase } from './lib/supabase';
 import { get, mensagemDeErro } from './lib/api';
@@ -6,20 +6,28 @@ import { useSessao } from './hooks/useSessao';
 import { AlunoSchema, VERSAO_AVISO } from './contracts';
 import type { Aluno, IniciarTentativaResposta, ResultadoTentativa } from './contracts';
 import { Button } from './components/atoms/Button';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { Carregando } from './components/molecules/Carregando';
 import { Mensagem } from './components/molecules/Mensagem';
 import { LoginForm } from './components/organisms/LoginForm';
 import { NovaSenha } from './components/organisms/NovaSenha';
 import { ListaSimulados } from './components/organisms/ListaSimulados';
 import { ProvaSimulado } from './components/organisms/ProvaSimulado';
 import { ResultadoDiagnostico } from './components/organisms/ResultadoDiagnostico';
-import { RevisaoProva } from './components/organisms/RevisaoProva';
 import { HistoricoResultados } from './components/organisms/HistoricoResultados';
-import { PainelMonitoria } from './components/organisms/PainelMonitoria';
 import { AvisoPrivacidade } from './components/organisms/AvisoPrivacidade';
 import { CienciaAviso } from './components/organisms/CienciaAviso';
-import { MinhaConta } from './components/organisms/MinhaConta';
+import { importarComTentativas } from './lib/carregamento';
 import { limparTodosRascunhos } from './lib/rascunho';
 import { erroInicialDoLink } from './lib/recuperacao';
+
+function carregar<T>(importar: () => Promise<T>) {
+  return importarComTentativas(importar);
+}
+
+const ProfessorApp = lazy(() => carregar(() => import('./professor/ProfessorApp').then((m) => ({ default: m.ProfessorApp }))));
+const RevisaoProva = lazy(() => carregar(() => import('./components/organisms/RevisaoProva').then((m) => ({ default: m.RevisaoProva }))));
+const MinhaConta = lazy(() => carregar(() => import('./components/organisms/MinhaConta').then((m) => ({ default: m.MinhaConta }))));
 
 type Tela =
   | { nome: 'home' }
@@ -65,7 +73,7 @@ function AppAutenticado() {
                 Simulados
               </Button>
               <Button variant={tela.nome === 'monitoria' ? 'primary' : 'secondary'} onClick={() => setTela({ nome: 'monitoria' })}>
-                Monitoria
+                Área do professor
               </Button>
             </div>
           )}
@@ -75,7 +83,11 @@ function AppAutenticado() {
               <HistoricoResultados aoRevisar={(tentativaId) => setTela({ nome: 'revisao', tentativaId })} />
             </>
           ) : (
-            <PainelMonitoria />
+            <ErrorBoundary>
+              <Suspense fallback={<Carregando rotulo="Carregando a área do professor…" />}>
+                <ProfessorApp aluno={aluno} />
+              </Suspense>
+            </ErrorBoundary>
           )}
         </div>
       )}
@@ -94,16 +106,24 @@ function AppAutenticado() {
         />
       )}
       {aluno && !precisaCiencia && tela.nome === 'revisao' && (
-        <RevisaoProva tentativaId={tela.tentativaId} aoVoltar={() => setTela({ nome: 'home' })} />
+        <ErrorBoundary>
+          <Suspense fallback={<Carregando />}>
+            <RevisaoProva tentativaId={tela.tentativaId} aoVoltar={() => setTela({ nome: 'home' })} />
+          </Suspense>
+        </ErrorBoundary>
       )}
       {aluno && !precisaCiencia && tela.nome === 'conta' && (
-        <MinhaConta
-          aluno={aluno}
-          aoAtualizar={setAluno}
-          aoVoltar={() => setTela({ nome: 'home' })}
-          aoVerAviso={() => setTela({ nome: 'aviso' })}
-          aoExcluir={aposExcluir}
-        />
+        <ErrorBoundary>
+          <Suspense fallback={<Carregando />}>
+            <MinhaConta
+              aluno={aluno}
+              aoAtualizar={setAluno}
+              aoVoltar={() => setTela({ nome: 'home' })}
+              aoVerAviso={() => setTela({ nome: 'aviso' })}
+              aoExcluir={aposExcluir}
+            />
+          </Suspense>
+        </ErrorBoundary>
       )}
       {aluno && !precisaCiencia && tela.nome === 'aviso' && (
         <AvisoPrivacidade aoVoltar={() => setTela({ nome: 'conta' })} />

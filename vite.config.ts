@@ -8,7 +8,18 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       devOptions: { enabled: true },
-     includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png'],
+      includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png'],
+      workbox: {
+        // o aluno não precisa baixar a área do professor em segundo plano
+        globIgnores: ['**/professor-*.js'],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }: { url: URL }) => /\/assets\/professor-[^/]*\.js$/.test(url.pathname),
+            handler: 'CacheFirst', // arquivo com hash no nome nunca muda
+            options: { cacheName: 'area-professor', expiration: { maxEntries: 5 } },
+          },
+        ],
+      },
       manifest: {
         name: 'Plataforma de Simulado Digital - IFPA',
         short_name: 'Simulado IFPA',
@@ -28,4 +39,19 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    manifest: true, // o orçamento lê dist/.vite/manifest.json
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          includeDependenciesRecursively: false,
+          groups: [
+            { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/, priority: 30 },
+            { name: 'supabase', test: /node_modules[\\/]@supabase[\\/]/, priority: 20 },
+            { name: 'professor', test: /src[\\/]professor[\\/]/, priority: 10 },
+          ],
+        },
+      },
+    },
+  },
 });
