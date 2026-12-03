@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "orcamento": "node scripts/orcamento.mjs",
     "preview": "vite preview",
     "sync:contracts": "node scripts/sync-contracts.mjs",
     "test": "vitest run",
