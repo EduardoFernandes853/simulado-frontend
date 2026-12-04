@@ -1,4 +1,4 @@
-import type { AuthError } from '@supabase/supabase-js';
+import type { AuthError } from '@supabase/auth-js';
 
 const MENSAGENS: Record<string, string> = {
   invalid_credentials: 'E-mail ou senha inválidos.',

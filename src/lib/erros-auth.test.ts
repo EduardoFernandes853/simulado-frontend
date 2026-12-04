@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { AuthError } from '@supabase/supabase-js';
+import type { AuthError } from '@supabase/auth-js';
 import { mensagemAuth } from './erros-auth';
 
 const erro = (e: Partial<AuthError>) => e as AuthError;
